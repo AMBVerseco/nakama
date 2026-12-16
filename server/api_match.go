@@ -16,6 +16,7 @@ package server
 
 import (
 	"context"
+	"strings"
 
 	"github.com/gofrs/uuid/v5"
 	"github.com/heroiclabs/nakama-common/api"
@@ -23,6 +24,24 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
+
+const schoolChaosPrivateRoomLabelPrefix = "schoolchaos_room_v1:private:"
+
+func filterPrivateSchoolChaosRooms(matches []*api.Match) []*api.Match {
+	if len(matches) == 0 {
+		return matches
+	}
+
+	visible := make([]*api.Match, 0, len(matches))
+	for _, match := range matches {
+		if match != nil && match.Authoritative && match.Label != nil &&
+			strings.HasPrefix(match.Label.Value, schoolChaosPrivateRoomLabelPrefix) {
+			continue
+		}
+		visible = append(visible, match)
+	}
+	return visible
+}
 
 func (s *ApiServer) ListMatches(ctx context.Context, in *api.ListMatchesRequest) (*api.MatchList, error) {
 	logger, traceID := LoggerWithTraceId(ctx, s.logger)
@@ -79,6 +98,7 @@ func (s *ApiServer) ListMatches(ctx context.Context, in *api.ListMatchesRequest)
 		logger.Error("Error listing matches", zap.Error(err))
 		return nil, status.Error(codes.Internal, "Error listing matches.")
 	}
+	results = filterPrivateSchoolChaosRooms(results)
 
 	list := &api.MatchList{Matches: results}
 
