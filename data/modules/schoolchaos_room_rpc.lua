@@ -9,7 +9,7 @@ local MIN_ROOM_NAME_BYTES = 1
 local MAX_ROOM_NAME_BYTES = 64
 local MAX_PUBLIC_ROOMS = 100
 local PUBLIC_LABEL_PREFIX = "schoolchaos_room_v1:public:"
-local PUBLIC_LIST_QUERY = "+handler_name:schoolchaos_room +label_string:/^schoolchaos_room_v1:public:[0-9]+:.+/"
+local PUBLIC_LIST_QUERY = "+handler_name:schoolchaos_room +label_string:/\\^schoolchaos_room_v1\\:public\\:[0-9]+\\:.+/"
 
 local function response_ok(value)
   return nk.json_encode(value)
