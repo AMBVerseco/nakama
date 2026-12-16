@@ -11,7 +11,7 @@ import (
 )
 
 const roomTestUserID = "00000000-0000-4000-8000-000000000001"
-const schoolChaosPublicRoomListQuery = "+handler_name:schoolchaos_room +label_string:/^schoolchaos_room_v1:public:[0-9]+:.+/"
+const schoolChaosPublicRoomListQuery = "+handler_name:schoolchaos_room +label_string:/\\^schoolchaos_room_v1\\:public\\:[0-9]+\\:.+/"
 
 const roomLuaTestHarness = `
 local nk = require("nakama")
@@ -28,7 +28,7 @@ local function test_room_install_mocks(ctx, payload)
   end
   nk.match_list = function(limit, authoritative, label, min_size, max_size, query)
     table.insert(listed_calls, { limit = limit, authoritative = authoritative, label = label, query = query })
-    if query == "+handler_name:schoolchaos_room +label_string:/^schoolchaos_room_v1:public:[0-9]+:.+/" then
+    if query == "+handler_name:schoolchaos_room +label_string:/\\^schoolchaos_room_v1\\:public\\:[0-9]+\\:.+/" then
       return {
         { match_id = "public-room-2", authoritative = true, handler_name = "schoolchaos_room", label = "schoolchaos_room_v1:public:2:Study Crew", size = 1 },
         { match_id = "public-full-room", authoritative = true, handler_name = "schoolchaos_room", label = "schoolchaos_room_v1:public:3:Math Club", size = 3 },
